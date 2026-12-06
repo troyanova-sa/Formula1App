@@ -1,0 +1,114 @@
+﻿<Window x:Class="Formula1App.Views.UserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Formula1App.ViewModels"
+        Title="Пользователь — Формула-1"
+        Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F0F1A"
+        FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:UserViewModel/>
+    </Window.DataContext>
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,25">
+            <TextBlock Text="Этапы сезона"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       Foreground="White"/>
+            <TextBlock Text="Выберите этап, чтобы посмотреть результаты"
+                       FontSize="14"
+                       Foreground="#A0AEC0"
+                       Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Races}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="#16213E"
+                  Foreground="#E94560"
+                  BorderThickness="0"
+                  RowBackground="#16213E"
+                  AlternatingRowBackground="#1A2744"
+                  HorizontalGridLinesBrush="#2D3748"
+                  FontSize="14">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Этап" Binding="{Binding Name}" Width="2*" CanUserSort="False"/>
+                <DataGridTextColumn Header="Страна" Binding="{Binding Country}" Width="*" CanUserSort="False"/>
+                <DataGridTextColumn Header="Город" Binding="{Binding City}" Width="*" CanUserSort="False"/>
+                <DataGridTextColumn Header="Дата" Binding="{Binding RaceDate}" Width="*" CanUserSort="False"/>
+                <DataGridTextColumn Header="Победитель" Binding="{Binding Winner}" Width="1.5*" CanUserSort="False"/>
+
+                <DataGridTemplateColumn Header="" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Результаты"
+                                    Command="{Binding DataContext.OpenResultsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Margin="5"
+                                    Cursor="Hand"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Height="30">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="border" Background="#E94560" CornerRadius="8" Padding="10,0">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="border" Property="Background" Value="#FF2E63"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Button Grid.Row="2"
+                Content="Выйти из аккаунта"
+                Command="{Binding LogoutCommand}"
+                HorizontalAlignment="Right"
+                Margin="0,20,0,0"
+                Height="40"
+                Width="180"
+                FontSize="14"
+                Foreground="#A0AEC0"
+                Cursor="Hand">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border" 
+                            Background="Transparent" 
+                            BorderBrush="#4A5568"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#2D3748"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </Grid>
+</Window>

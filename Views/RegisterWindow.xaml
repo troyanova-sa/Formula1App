@@ -1,0 +1,158 @@
+﻿<Window x:Class="Formula1App.Views.RegisterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Formula1App.ViewModels"
+        Title="Регистрация"
+        Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#0F0F1A"
+        FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:RegisterViewModel/>
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0">
+            <Border.Background>
+                <ImageBrush ImageSource="/Images/1.jpe" Stretch="UniformToFill"/>
+            </Border.Background>
+            <Border Background="#66000000"/>
+        </Border>
+
+        <Border Grid.Column="1" Background="#16213E" Padding="50,35">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,30">
+                    <TextBlock Text="Formula-1"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Регистрация"
+                               FontSize="16"
+                               Foreground="#A0AEC0"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+
+                    <TextBlock Text="Логин" Foreground="#A0AEC0" FontSize="13" Margin="0,0,0,6"/>
+                    <Border Background="#0F3460" CornerRadius="10" Margin="0,0,0,16">
+                        <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="42"
+                                 FontSize="15"
+                                 Padding="14,0"
+                                 VerticalContentAlignment="Center"
+                                 Background="Transparent"
+                                 Foreground="White"
+                                 BorderThickness="0"
+                                 CaretBrush="White"/>
+                    </Border>
+
+                    <TextBlock Text="Пароль" Foreground="#A0AEC0" FontSize="13" Margin="0,0,0,6"/>
+                    <Border Background="#0F3460" CornerRadius="10" Margin="0,0,0,16">
+                        <PasswordBox x:Name="PasswordBox"
+                                     Height="42"
+                                     FontSize="15"
+                                     Padding="14,0"
+                                     VerticalContentAlignment="Center"
+                                     Background="Transparent"
+                                     Foreground="White"
+                                     BorderThickness="0"
+                                     CaretBrush="White"
+                                     PasswordChanged="PasswordBox_PasswordChanged"/>
+                    </Border>
+
+                    <TextBlock Text="Подтверждение пароля" Foreground="#A0AEC0" FontSize="13" Margin="0,0,0,6"/>
+                    <Border Background="#0F3460" CornerRadius="10" Margin="0,0,0,28">
+                        <PasswordBox x:Name="ConfirmPasswordBox"
+                                     Height="42"
+                                     FontSize="15"
+                                     Padding="14,0"
+                                     VerticalContentAlignment="Center"
+                                     Background="Transparent"
+                                     Foreground="White"
+                                     BorderThickness="0"
+                                     CaretBrush="White"
+                                     PasswordChanged="ConfirmPasswordBox_PasswordChanged"/>
+                    </Border>
+
+                    <Button Content="Зарегистрироваться"
+                            Height="48"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Command="{Binding RegisterCommand}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="border" Background="#E94560" CornerRadius="12">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="border" Property="Background" Value="#FF2E63"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="border" Property="Background" Value="#C73E54"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <TextBlock HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Run Text="Уже есть аккаунт? " Foreground="#718096"/>
+                        <Hyperlink Command="{Binding LoginCommand}" 
+                                   Foreground="#E94560" 
+                                   TextDecorations="None">
+                            Войти
+                        </Hyperlink>
+                    </TextBlock>
+
+                </StackPanel>
+
+                <Button Grid.Row="2"
+                        Content="Выйти из приложения"
+                        Height="40"
+                        FontSize="13"
+                        Foreground="#A0AEC0"
+                        Cursor="Hand"
+                        Margin="0,15,0,0"
+                        Command="{Binding ExitCommand}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border" 
+                                    Background="Transparent" 
+                                    BorderBrush="#4A5568"
+                                    BorderThickness="1"
+                                    CornerRadius="10">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="#2D3748"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
