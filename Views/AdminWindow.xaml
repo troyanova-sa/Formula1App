@@ -23,7 +23,6 @@
                    Foreground="White"
                    Margin="0,0,0,15"/>
 
-        <!-- Вкладки -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
             <Button Content="Этапы" Command="{Binding ShowRacesCommand}"
                     Height="36" Width="120" Margin="0,0,10,0"
@@ -92,7 +91,7 @@
             </Button>
         </StackPanel>
 
-        <!-- ========== ЭТАПЫ ========== -->
+
         <Grid Grid.Row="2">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -157,7 +156,7 @@
             </DataGrid>
         </Grid>
 
-        <!-- ========== КОМАНДЫ ========== -->
+
         <Grid Grid.Row="2">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -219,7 +218,6 @@
             </DataGrid>
         </Grid>
 
-        <!-- ========== ПИЛОТЫ ========== -->
         <Grid Grid.Row="2">
             <Grid.Style>
                 <Style TargetType="Grid">

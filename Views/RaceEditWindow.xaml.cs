@@ -1,8 +1,5 @@
-﻿using Formula1App.Data;
-using Formula1App.Models;
-using System;
-using System.Globalization;
-using System.Linq;
+﻿using Formula1App.Services;
+using Formula1App.ViewModels;
 using System.Windows;
 
 namespace Formula1App.Views

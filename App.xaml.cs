@@ -77,7 +77,6 @@ namespace Formula1App
                         db.SaveChanges();
                     }
 
-                    // только 3 прошедших этапа, прописываю их для этапа разработки, чтобы было что отображать просто
                     if (!db.Races.Any())
                     {
                         db.Races.AddRange(

@@ -14,13 +14,40 @@ namespace Formula1App.ViewModels
     {
         public ObservableCollection<RaceItem> Races { get; set; } = new();
 
+        public ObservableCollection<DriverStandingItem> DriverStandings { get; set; } = new();
+
+        public ObservableCollection<TeamStandingItem> TeamStandings { get; set; } = new();
+
+
         public ICommand OpenResultsCommand { get; }
         public ICommand LogoutCommand { get; }
+
+        public ICommand ShowRacesCommand { get; }
+        public ICommand ShowDriversCommand { get; }
+
+        public ICommand OpenDriverDetailsCommand { get; }
+
+        public ICommand ShowTeamsCommand { get; }
 
         public UserViewModel()
         {
             OpenResultsCommand = new RelayCommand(OpenResults);
             LogoutCommand = new RelayCommand(Logout);
+
+            ShowRacesCommand = new RelayCommand(_ => CurrentSection = "Races");
+            ShowDriversCommand = new RelayCommand(_ =>
+            {
+                CurrentSection = "Drivers";
+                LoadDriverStandings();
+            });
+
+            OpenDriverDetailsCommand = new RelayCommand(OpenDriverDetails);
+
+            ShowTeamsCommand = new RelayCommand(_ =>
+            {
+                CurrentSection = "Teams";
+                LoadTeamStandings();
+            });
 
             LoadRaces();
         }
@@ -87,6 +114,110 @@ namespace Formula1App.ViewModels
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
+        private string _currentSection = "Races";
+        public string CurrentSection
+        {
+            get => _currentSection;
+            set
+            {
+                _currentSection = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsRacesVisible));
+                OnPropertyChanged(nameof(IsDriversVisible));
+                OnPropertyChanged(nameof(IsTeamsVisible));
+            }
+        }
+
+        public bool IsRacesVisible => CurrentSection == "Races";
+        public bool IsDriversVisible => CurrentSection == "Drivers";
+
+        public bool IsTeamsVisible => CurrentSection == "Teams";
+
+        private void LoadDriverStandings()
+        {
+            DriverStandings.Clear();
+
+            using var db = new AppDbContext();
+
+            var drivers = db.Drivers.OrderBy(d => d.LastName).ToList();
+            var teams = db.Teams.ToList();
+            var results = db.RaceResults.ToList();
+
+            foreach (var driver in drivers)
+            {
+                var team = teams.FirstOrDefault(t => t.Id == driver.TeamId);
+                int totalPoints = results
+                    .Where(r => r.DriverId == driver.Id)
+                    .Sum(r => r.Points);
+
+                DriverStandings.Add(new DriverStandingItem
+                {
+                    Id = driver.Id,
+                    Number = driver.Number,
+                    FullName = $"{driver.FirstName} {driver.LastName}",
+                    TeamName = team?.Name ?? "—",
+                    TotalPoints = totalPoints
+                });
+            }
+
+            var sorted = DriverStandings.OrderByDescending(d => d.TotalPoints).ToList();
+            DriverStandings.Clear();
+            foreach (var item in sorted)
+                DriverStandings.Add(item);
+        }
+
+        private void OpenDriverDetails(object? parameter)
+        {
+            if (parameter is DriverStandingItem driver)
+            {
+                var window = new DriverDetailsWindow(driver.Id, driver.FullName);
+                window.ShowDialog();
+            }
+        }
+
+        private void LoadTeamStandings()
+        {
+            TeamStandings.Clear();
+
+            using var db = new AppDbContext();
+
+            var teams = db.Teams.OrderBy(t => t.Name).ToList();
+            var drivers = db.Drivers.ToList();
+            var results = db.RaceResults.ToList();
+
+            foreach (var team in teams)
+            {
+                var teamDriverIds = drivers
+                    .Where(d => d.TeamId == team.Id)
+                    .Select(d => d.Id)
+                    .ToList();
+
+                int totalPoints = results
+                    .Where(r => teamDriverIds.Contains(r.DriverId))
+                    .Sum(r => r.Points);
+
+                TeamStandings.Add(new TeamStandingItem
+                {
+                    Id = team.Id,
+                    Name = team.Name,
+                    TotalPoints = totalPoints
+                });
+            }
+
+            var sorted = TeamStandings.OrderByDescending(t => t.TotalPoints).ToList();
+            TeamStandings.Clear();
+            foreach (var item in sorted)
+                TeamStandings.Add(item);
+    }
+
+    }
+
+    public class TeamStandingItem
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public int TotalPoints { get; set; }
     }
 
     public class RaceItem
@@ -97,5 +228,13 @@ namespace Formula1App.ViewModels
         public string City { get; set; } = "";
         public string RaceDate { get; set; } = "";
         public string Winner { get; set; } = "";
+    }
+    public class DriverStandingItem
+    {
+        public int Id { get; set; }
+        public int Number { get; set; }
+        public string FullName { get; set; } = "";
+        public string TeamName { get; set; } = "";
+        public int TotalPoints { get; set; }
     }
 }

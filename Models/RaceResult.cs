@@ -14,7 +14,6 @@ namespace Formula1App.Models
         public int Points { get; set; }          // Очки, которые получил пилот
         public int Position { get; set; }        // Место, там 1 2 3 
 
-        // Связи
         public Race Race { get; set; } = null!;
         public Driver Driver { get; set; } = null!;
     }

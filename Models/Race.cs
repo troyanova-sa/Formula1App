@@ -10,9 +10,9 @@ namespace Formula1App.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;        // Гран-при чаго то там, название
-        public string Country { get; set; } = null!;     // Страна
-        public string City { get; set; } = null!;        // Город
-        public DateTime RaceDate { get; set; }           // Дата проведения
+        public string Country { get; set; } = null!;    
+        public string City { get; set; } = null!;       
+        public DateTime RaceDate { get; set; }        
         public bool IsCompleted { get; set; }            // Прошла ли гонка
     }
 }

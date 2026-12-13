@@ -234,8 +234,6 @@ namespace Formula1App.ViewModels
                     TeamName = team?.Name ?? "—"
                 });
             }
-            MessageBox.Show($"Пилотов загружено: {Drivers.Count}");
-
         }
 
         private void AddDriver(object? parameter)
