@@ -71,7 +71,7 @@ namespace Formula1App
                             new Driver { FirstName = "Lewis", LastName = "Hamilton", Number = 44, TeamId = teams.First(t => t.Name == "Ferrari").Id },
                             new Driver { FirstName = "Max", LastName = "Verstappen", Number = 1, TeamId = teams.First(t => t.Name == "Red Bull Racing").Id },
                             new Driver { FirstName = "George", LastName = "Russell", Number = 63, TeamId = teams.First(t => t.Name == "Mercedes").Id },
-                            new Driver { FirstName = "Kimi", LastName = "Antonelli", Number = 63, TeamId = teams.First(t => t.Name == "Mercedes").Id }
+                            new Driver { FirstName = "Kimi", LastName = "Antonelli", Number = 12, TeamId = teams.First(t => t.Name == "Mercedes").Id }
 
                         );
                         db.SaveChanges();

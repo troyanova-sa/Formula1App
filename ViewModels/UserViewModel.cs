@@ -7,11 +7,16 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using Formula1App.Services;
 
 namespace Formula1App.ViewModels
 {
     public class UserViewModel : INotifyPropertyChanged
     {
+
+        private readonly IDialogService _dialogs;
+        private readonly INavigationService _nav;
+
         public ObservableCollection<RaceItem> Races { get; set; } = new();
 
         public ObservableCollection<DriverStandingItem> DriverStandings { get; set; } = new();
@@ -29,8 +34,11 @@ namespace Formula1App.ViewModels
 
         public ICommand ShowTeamsCommand { get; }
 
-        public UserViewModel()
+        public UserViewModel(IDialogService dialogs, INavigationService nav)
         {
+            _dialogs = dialogs;
+            _nav = nav;
+
             OpenResultsCommand = new RelayCommand(OpenResults);
             LogoutCommand = new RelayCommand(Logout);
 
@@ -94,18 +102,12 @@ namespace Formula1App.ViewModels
         private void OpenResults(object? parameter)
         {
             if (parameter is RaceItem race)
-            {
-                var resultsWindow = new RaceResultsWindow(race.Id, race.Name);
-                resultsWindow.ShowDialog();
-            }
+                _nav.OpenRaceResults(race.Id, race.Name);
         }
 
         private void Logout(object? parameter)
         {
-            var loginWindow = new LoginWindow();
-            loginWindow.Show();
-
-            Application.Current.Windows.OfType<UserWindow>().FirstOrDefault()?.Close();
+            _nav.OpenLogin();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -170,10 +172,7 @@ namespace Formula1App.ViewModels
         private void OpenDriverDetails(object? parameter)
         {
             if (parameter is DriverStandingItem driver)
-            {
-                var window = new DriverDetailsWindow(driver.Id, driver.FullName);
-                window.ShowDialog();
-            }
+                _nav.OpenDriverDetails(driver.Id, driver.FullName);
         }
 
         private void LoadTeamStandings()
@@ -209,7 +208,7 @@ namespace Formula1App.ViewModels
             TeamStandings.Clear();
             foreach (var item in sorted)
                 TeamStandings.Add(item);
-    }
+        }
 
     }
 

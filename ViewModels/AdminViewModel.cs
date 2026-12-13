@@ -7,11 +7,14 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using Formula1App.Services;
 
 namespace Formula1App.ViewModels
 {
     public class AdminViewModel : INotifyPropertyChanged
     {
+        private readonly IDialogService _dialogs;
+        private readonly INavigationService _nav;
         public ObservableCollection<RaceItem> Races { get; set; } = new();
 
         private RaceItem? _selectedRace;
@@ -88,8 +91,13 @@ namespace Formula1App.ViewModels
 
         public ICommand LogoutCommand { get; }
 
-        public AdminViewModel()
+        public ICommand RaceResultsCommand { get; }
+
+        public AdminViewModel(IDialogService dialogs, INavigationService nav)
         {
+            _dialogs = dialogs;
+            _nav = nav;
+
             ShowRacesCommand = new RelayCommand(_ => CurrentSection = "Races");
             ShowTeamsCommand = new RelayCommand(_ => CurrentSection = "Teams");
             ShowDriversCommand = new RelayCommand(_ => CurrentSection = "Drivers");
@@ -105,6 +113,8 @@ namespace Formula1App.ViewModels
             AddDriverCommand = new RelayCommand(AddDriver);
             EditDriverCommand = new RelayCommand(EditDriver, _ => SelectedDriver != null);
             DeleteDriverCommand = new RelayCommand(DeleteDriver, _ => SelectedDriver != null);
+
+            RaceResultsCommand = new RelayCommand(OpenRaceResults, _ => SelectedRace != null);
 
             LogoutCommand = new RelayCommand(Logout);
 
@@ -133,23 +143,23 @@ namespace Formula1App.ViewModels
 
         private void AddRace(object? parameter)
         {
-            var window = new RaceEditWindow();
-            if (window.ShowDialog() == true) LoadRaces();
+            if (_nav.OpenRaceEdit())
+                LoadRaces();
         }
 
         private void EditRace(object? parameter)
         {
             if (SelectedRace == null) return;
-            var window = new RaceEditWindow(SelectedRace.Id);
-            if (window.ShowDialog() == true) LoadRaces();
+            if (_nav.OpenRaceEdit(SelectedRace.Id))
+                LoadRaces();
         }
 
         private void DeleteRace(object? parameter)
         {
             if (SelectedRace == null) return;
 
-            if (MessageBox.Show($"Удалить этап \"{SelectedRace.Name}\"?", "Подтверждение",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!_dialogs.Confirm($"Удалить этап \"{SelectedRace.Name}\"?"))
+                return;
 
             using var db = new AppDbContext();
             var results = db.RaceResults.Where(rr => rr.RaceId == SelectedRace.Id).ToList();
@@ -176,15 +186,15 @@ namespace Formula1App.ViewModels
 
         private void AddTeam(object? parameter)
         {
-            var window = new TeamEditWindow();
-            if (window.ShowDialog() == true) LoadTeams();
+            if (_nav.OpenTeamEdit())
+                LoadTeams();
         }
 
         private void EditTeam(object? parameter)
         {
             if (SelectedTeam == null) return;
-            var window = new TeamEditWindow(SelectedTeam.Id);
-            if (window.ShowDialog() == true) LoadTeams();
+            if (_nav.OpenTeamEdit(SelectedTeam.Id))
+                LoadTeams();
         }
 
         private void DeleteTeam(object? parameter)
@@ -196,13 +206,12 @@ namespace Formula1App.ViewModels
             bool hasDrivers = db.Drivers.Any(d => d.TeamId == SelectedTeam.Id);
             if (hasDrivers)
             {
-                MessageBox.Show("Нельзя удалить команду, у которой есть пилоты.\nСначала удалите или переведите пилотов.",
-                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Нельзя удалить команду, у которой есть пилоты.\nСначала удалите или переведите пилотов.");
                 return;
             }
 
-            if (MessageBox.Show($"Удалить команду \"{SelectedTeam.Name}\"?", "Подтверждение",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!_dialogs.Confirm($"Удалить команду \"{SelectedTeam.Name}\"?"))
+                return;
 
             var team = db.Teams.FirstOrDefault(t => t.Id == SelectedTeam.Id);
             if (team != null)
@@ -238,15 +247,15 @@ namespace Formula1App.ViewModels
 
         private void AddDriver(object? parameter)
         {
-            var window = new DriverEditWindow();
-            if (window.ShowDialog() == true) LoadDrivers();
+            if (_nav.OpenDriverEdit())
+                LoadDrivers();
         }
 
         private void EditDriver(object? parameter)
         {
             if (SelectedDriver == null) return;
-            var window = new DriverEditWindow(SelectedDriver.Id);
-            if (window.ShowDialog() == true) LoadDrivers();
+            if (_nav.OpenDriverEdit(SelectedDriver.Id))
+                LoadDrivers();
         }
 
         private void DeleteDriver(object? parameter)
@@ -258,13 +267,11 @@ namespace Formula1App.ViewModels
             bool hasResults = db.RaceResults.Any(rr => rr.DriverId == SelectedDriver.Id);
             if (hasResults)
             {
-                MessageBox.Show("Нельзя удалить пилота, у которого есть результаты гонок.",
-                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Нельзя удалить пилота, у которого есть результаты гонок.");
                 return;
             }
 
-            if (MessageBox.Show($"Удалить пилота {SelectedDriver.FirstName} {SelectedDriver.LastName}?",
-                "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (!_dialogs.Confirm($"Удалить пилота {SelectedDriver.FirstName} {SelectedDriver.LastName}?"))
                 return;
 
             var driver = db.Drivers.FirstOrDefault(d => d.Id == SelectedDriver.Id);
@@ -277,14 +284,20 @@ namespace Formula1App.ViewModels
         }
         private void Logout(object? parameter)
         {
-            new LoginWindow().Show();
-            Application.Current.Windows.OfType<AdminWindow>().FirstOrDefault()?.Close();
+            _nav.OpenLogin();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private void OpenRaceResults(object? parameter)
+        {
+            if (SelectedRace == null) return;
+            if (_nav.OpenRaceResultsEdit(SelectedRace.Id, SelectedRace.Name))
+                LoadRaces();
         }
     } 
 

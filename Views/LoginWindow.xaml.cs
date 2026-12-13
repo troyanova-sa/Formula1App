@@ -1,4 +1,4 @@
-using Formula1App.Services;
+﻿using Formula1App.Services;
 using Formula1App.ViewModels;
 using System.Windows;
 using System.Windows.Controls;

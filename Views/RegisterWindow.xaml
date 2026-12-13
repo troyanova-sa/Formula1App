@@ -3,15 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Formula1App.ViewModels"
         Title="Регистрация"
-        Height="700" Width="1100"
+        Height="720" Width="1100"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         Background="#0F0F1A"
         FontFamily="Segoe UI">
 
-    <Window.DataContext>
-        <vm:RegisterViewModel/>
-    </Window.DataContext>
 
     <Grid>
         <Grid.ColumnDefinitions>

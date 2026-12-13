@@ -6,11 +6,17 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using Formula1App.Services;
 
 namespace Formula1App.ViewModels
 {
     public class RegisterViewModel : INotifyPropertyChanged
     {
+
+        private readonly IDialogService _dialogs;
+        private readonly INavigationService _nav;
+
+
         private string _login = "";
         private string _password = "";
         private string _confirmPassword = "";
@@ -49,8 +55,11 @@ namespace Formula1App.ViewModels
         public ICommand LoginCommand { get; }
         public ICommand ExitCommand { get; }
 
-        public RegisterViewModel()
+        public RegisterViewModel(IDialogService dialogs, INavigationService nav)
         {
+            _dialogs = dialogs;
+            _nav = nav;
+
             RegisterCommand = new RelayCommand(ExecuteRegister);
             LoginCommand = new RelayCommand(ExecuteLogin);
             ExitCommand = new RelayCommand(ExecuteExit);
@@ -60,22 +69,19 @@ namespace Formula1App.ViewModels
         {
             if (string.IsNullOrWhiteSpace(Login) || string.IsNullOrWhiteSpace(Password))
             {
-                MessageBox.Show("Заполните все поля", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Заполните все поля");
                 return;
             }
 
             if (Password != ConfirmPassword)
             {
-                MessageBox.Show("Пароли не совпадают", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Пароли не совпадают");
                 return;
             }
 
             if (Password.Length < 4)
             {
-                MessageBox.Show("Пароль должен быть не короче 4 символов", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Пароль должен быть не короче 4 символов");
                 return;
             }
 
@@ -83,49 +89,37 @@ namespace Formula1App.ViewModels
             {
                 if (db.Users.Any(u => u.Login == Login))
                 {
-                    MessageBox.Show("Такой логин уже существует", "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    _dialogs.ShowError("Такой логин уже существует");
                     return;
                 }
 
                 var userRole = db.Roles.FirstOrDefault(r => r.Name == "User");
                 if (userRole == null)
                 {
-                    MessageBox.Show("Ошибка системы: роль User не найдена", "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    _dialogs.ShowError("Ошибка системы: роль User не найдена");
                     return;
                 }
 
-                var newUser = new User
+                db.Users.Add(new User
                 {
                     Login = Login,
                     Password = Password,
                     RoleId = userRole.Id
-                };
-
-                db.Users.Add(newUser);
+                });
                 db.SaveChanges();
-
-                MessageBox.Show("Регистрация прошла успешно!\nТеперь вы можете войти.", "Успех",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-
-                var loginWindow = new LoginWindow();
-                loginWindow.Show();
-
-                Application.Current.Windows.OfType<RegisterWindow>().FirstOrDefault()?.Close();
             }
+            _dialogs.ShowInfo("Регистрация прошла успешно. Теперь вы можете войти.");
+            _nav.OpenLogin();
         }
 
         private void ExecuteLogin(object? parameter)
         {
-            var loginWindow = new LoginWindow();
-            loginWindow.Show();
-            Application.Current.Windows.OfType<RegisterWindow>().FirstOrDefault()?.Close();
+            _nav.OpenLogin();
         }
 
         private void ExecuteExit(object? parameter)
         {
-            Application.Current.Shutdown();
+            _nav.Shutdown();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

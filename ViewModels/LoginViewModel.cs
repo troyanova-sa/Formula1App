@@ -6,11 +6,15 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using Formula1App.Services;
 
 namespace Formula1App.ViewModels
 {
     public class LoginViewModel : INotifyPropertyChanged
     {
+        private readonly IDialogService _dialogs;
+        private readonly INavigationService _nav;
+
         private string _login = "";
         private string _password = "";
 
@@ -38,8 +42,10 @@ namespace Formula1App.ViewModels
         public ICommand RegisterCommand { get; }
         public ICommand ExitCommand { get; }
 
-        public LoginViewModel()
+        public LoginViewModel(IDialogService dialogs, INavigationService nav)
         {
+            _dialogs = dialogs;
+            _nav = nav;
             LoginCommand = new RelayCommand(ExecuteLogin);
             RegisterCommand = new RelayCommand(ExecuteRegister);
             ExitCommand = new RelayCommand(ExecuteExit);
@@ -49,8 +55,7 @@ namespace Formula1App.ViewModels
         {
             if (string.IsNullOrWhiteSpace(Login) || string.IsNullOrWhiteSpace(Password))
             {
-                MessageBox.Show("Введите логин и пароль", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _dialogs.ShowError("Введите логин и пароль");
                 return;
             }
 
@@ -61,8 +66,7 @@ namespace Formula1App.ViewModels
 
                 if (user == null)
                 {
-                    MessageBox.Show("Неверный логин или пароль", "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    _dialogs.ShowError("Неверный логин или пароль");
                     return;
                 }
 
@@ -70,30 +74,23 @@ namespace Formula1App.ViewModels
 
                 if (user.Role.Name == "Admin")
                 {
-                    var adminWindow = new AdminWindow();
-                    adminWindow.Show();
+                    _nav.OpenAdmin();
                 }
                 else
                 {
-                    var userWindow = new UserWindow();
-                    userWindow.Show();
+                    _nav.OpenUser();
                 }
-
-                Application.Current.Windows.OfType<LoginWindow>().FirstOrDefault()?.Close();
             }
         }
 
         private void ExecuteRegister(object? parameter)
         {
-            var registerWindow = new RegisterWindow();
-            registerWindow.Show();
-
-            Application.Current.Windows.OfType<LoginWindow>().FirstOrDefault()?.Close();
+            _nav.OpenRegister();
         }
 
         private void ExecuteExit(object? parameter)
         {
-            Application.Current.Shutdown();
+            _nav.Shutdown();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

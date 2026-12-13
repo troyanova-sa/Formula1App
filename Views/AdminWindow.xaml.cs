@@ -1,5 +1,6 @@
-﻿using Formula1App.ViewModels;
-using System.Windows;
+﻿using System.Windows;
+using Formula1App.Services;
+using Formula1App.ViewModels;
 
 namespace Formula1App.Views
 {
@@ -8,7 +9,9 @@ namespace Formula1App.Views
         public AdminWindow()
         {
             InitializeComponent();
-            DataContext = new AdminViewModel();
+            var dialogs = new DialogService();
+            var nav = new NavigationService();
+            DataContext = new AdminViewModel(dialogs, nav);
         }
     }
 }
